@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipMaker</title>
+<meta name="description" content="">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236A4CF5'/%3E%3Cpath d='M24 18v28l22-14z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDF1F6; --ink:#0F1B2D; --muted:#4A5870; --violet:#6A4CF5; --violet-deep:#3F2BB0;
+    --amber:#F5A623; --rule:#D2DBE6; --white:#FFFFFF; --cut:#C7D2E2; --tint:#F5F2FF;
+    --display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+    --body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.6 var(--body)}
+  img,svg{max-width:100%}
+  a{color:var(--violet-deep)}
+  :focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  h1,h2,h3{font-family:var(--display);line-height:1.05;letter-spacing:-.02em;margin:0}
+  h1{font-weight:800;font-size:clamp(2.5rem,6.6vw,4.8rem);max-width:18ch}
+  h2{font-weight:800;font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:.6em;max-width:22ch}
+  h3{font-weight:600;font-size:1.25rem}
+  p{margin:0 0 1em;max-width:62ch}
+  section{padding:72px 0}
+  .sr{position:absolute;left:-9999px}
+
+  .btn{display:inline-block;padding:14px 22px;border-radius:12px;font:700 1rem/1 var(--body);text-decoration:none;border:2px solid transparent;cursor:pointer;text-align:center}
+  .btn.primary{background:var(--violet);color:var(--white)}
+  .btn.primary:hover{background:var(--violet-deep)}
+  .btn.ghost{border-color:var(--ink);color:var(--ink);background:transparent}
+  .btn.ghost:hover{background:var(--ink);color:var(--white)}
+  .btn.small{padding:10px 16px;font-size:.95rem}
+
+  header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-top:20px;padding-bottom:20px}
+  .brand{font:800 1.4rem/1 var(--display);letter-spacing:-.02em;text-decoration:none;color:var(--ink);margin-right:auto}
+  nav{display:flex;gap:22px}
+  nav a{color:var(--ink);text-decoration:none;font-weight:700}
+  nav a:hover{text-decoration:underline}
+  .picks{display:flex;gap:8px}
+  .pick{font:700 .9rem/1 var(--body);padding:9px 10px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+  @media (max-width:760px){nav{display:none}}
+
+  .hero{padding-top:36px}
+  .lead{font-size:1.25rem;margin:22px 0 28px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+  .fine{font-size:.95rem;color:var(--muted);margin-bottom:0}
+
+  .timeline{margin:48px 0 0;background:var(--white);border:1px solid var(--rule);border-radius:18px;padding:26px}
+  .tl-head{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-bottom:22px}
+  .tl-head strong{font:800 1.15rem/1.2 var(--display)}
+  .chips{display:flex;gap:8px;margin-left:auto}
+  .chip{font:700 .95rem/1 var(--body);padding:10px 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--ink);color:var(--white)}
+  .bars{display:grid;grid-template-columns:repeat(90,1fr);gap:2px;align-items:end;height:150px;padding-top:12px}
+  .bar{position:relative;height:calc(var(--h)*1%);background:var(--cut);border-radius:2px 2px 0 0;transform-origin:bottom;
+       animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*9ms);transition:background .25s}
+  .bar.keep{background:var(--violet)}
+  .bar.zoom::after{content:"";position:absolute;top:-10px;left:50%;width:7px;height:7px;background:var(--amber);transform:translateX(-50%) rotate(45deg)}
+  @keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  @media (prefers-reduced-motion:reduce){.bar{animation:none}html{scroll-behavior:auto}}
+  .axis{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);border-top:1px solid var(--rule);margin-top:6px;padding-top:6px}
+  .readout{margin:18px 0 0;font:600 1.1rem/1.4 var(--body);max-width:none}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:12px 0 0;padding:0;list-style:none;font-size:.92rem;color:var(--muted)}
+  .legend li{display:flex;align-items:center;gap:8px}
+  .sw{display:inline-block;width:14px;height:14px;border-radius:3px}
+  .sw.k{background:var(--violet)} .sw.c{background:var(--cut)}
+  .sw.z{background:var(--amber);transform:rotate(45deg) scale(.7)}
+
+  .split{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center}
+  .visuals{display:flex;gap:28px;align-items:center;justify-content:center}
+  .wide{flex:1;min-width:0;margin:0}
+  .wide .frame{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#1c2b4a 0%,#2f4d8c 45%,#5a3fd0 100%)}
+  .wide .frame::before{content:"";position:absolute;width:38%;aspect-ratio:1;border-radius:50%;right:12%;top:14%;background:radial-gradient(circle at 35% 35%,#ffd27a,#f5a623 60%,transparent 62%)}
+  .wide .frame::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-22%;height:55%;background:#142038;transform:rotate(-6deg)}
+  .win{position:absolute;top:0;bottom:0;left:38%;width:31.64%;border:3px solid var(--amber);background:rgba(255,255,255,.06);z-index:2}
+  .win::after{content:"";position:absolute;inset:0;box-shadow:0 0 0 999px rgba(8,14,28,.55)}
+  .wide figcaption,.phone-cap{font-size:.9rem;color:var(--muted);margin-top:10px}
+  .phone-box{flex:0 0 190px}
+  .phone{position:relative;width:190px;aspect-ratio:9/16;border:6px solid var(--ink);border-radius:30px;overflow:hidden;background:linear-gradient(170deg,#2f4d8c 0%,#5a3fd0 70%,#1c2b4a 100%)}
+  .phone::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;right:-12%;top:12%;background:radial-gradient(circle at 35% 35%,#ffd27a,#f5a623 60%,transparent 62%)}
+  .phone .sub{position:absolute;left:8%;right:8%;bottom:24%;text-align:center;color:#fff;font:800 1.5rem/1.05 var(--display);-webkit-text-stroke:5px #000;paint-order:stroke fill;text-transform:uppercase}
+  @media (max-width:860px){.split{grid-template-columns:1fr;gap:32px}}
+  @media (max-width:480px){.visuals{flex-direction:column}.phone-box{flex-basis:auto}}
+
+  .feats{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 56px}
+  .feats li{padding:22px 0;border-top:1px solid var(--rule)}
+  .feats h3{margin-bottom:6px}
+  .feats p{margin:0;color:var(--muted)}
+  @media (max-width:760px){.feats{grid-template-columns:1fr}}
+
+  .steps{counter-reset:s;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  .steps li{counter-increment:s;position:relative;padding-top:58px}
+  .steps li::before{content:counter(s);position:absolute;top:0;left:0;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--white);font:800 1.3rem/44px var(--display);text-align:center}
+  .steps p{margin:6px 0 0;color:var(--muted)}
+  @media (max-width:760px){.steps{grid-template-columns:1fr;gap:26px}}
+
+  .plans{background:var(--white);border:1px solid var(--rule);border-radius:18px;overflow:hidden}
+  .plan{display:grid;grid-template-columns:170px 1fr 230px 120px;gap:14px 28px;align-items:center;padding:26px;border-top:1px solid var(--rule)}
+  .plan:first-child{border-top:0}
+  .plan.featured{background:var(--tint);box-shadow:inset 5px 0 0 var(--violet)}
+  .plan h3{font-size:1.4rem}
+  .badge{display:inline-block;margin-top:8px;background:var(--amber);color:var(--ink);font:700 .8rem/1 var(--body);padding:6px 10px;border-radius:999px}
+  .plan p{margin:0;color:var(--muted)}
+  .pricecol{text-align:right}
+  .price{font:800 1.7rem/1 var(--display);white-space:nowrap}
+  .price small,.eq{font:400 .9rem var(--body);color:var(--muted)}
+  .price small{display:block;margin-top:6px}
+  .eq{display:block;margin-top:2px;white-space:nowrap}
+  @media (max-width:860px){.plan{grid-template-columns:1fr auto}.plan p{grid-column:1/-1;order:3}.pricecol{text-align:right}}
+  .howbuy{margin-top:26px}
+  .curnote{font-size:.92rem;color:var(--muted)}
+
+  details{border-top:1px solid var(--rule);padding:18px 0}
+  details:last-of-type{border-bottom:1px solid var(--rule)}
+  summary{font:700 1.1rem/1.4 var(--body);cursor:pointer}
+  details p{margin:12px 0 0;color:var(--muted)}
+
+  footer{background:var(--ink);color:#C9D3E3;padding:40px 0;font-size:.95rem}
+  footer a{color:#fff}
+  footer p{max-width:70ch;margin:0 0 10px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#" data-app>ClipMaker</a>
+    <nav data-i18n-attr="aria-label:nav_aria">
+      <a href="#clips" data-i18n="nav_clips"></a>
+      <a href="#funciones" data-i18n="nav_features"></a>
+      <a href="#precios" data-i18n="nav_pricing"></a>
+      <a href="#preguntas" data-i18n="nav_faq"></a>
+    </nav>
+    <div class="picks">
+      <label class="sr" for="pick-lang" data-i18n="lang_label"></label>
+      <select class="pick" id="pick-lang"></select>
+      <label class="sr" for="pick-cur" data-i18n="cur_label"></label>
+      <select class="pick" id="pick-cur"></select>
+    </div>
+    <a class="btn primary small" data-download href="#" data-i18n="dl_short"></a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <h1 data-i18n="h1"></h1>
+    <p class="lead" data-i18n="lead"></p>
+    <div class="cta-row">
+      <a class="btn primary" data-download href="#" data-i18n="cta_download"></a>
+      <a class="btn ghost" href="#precios" data-i18n="cta_prices"></a>
+    </div>
+    <p class="fine" data-i18n="fine"></p>
+
+    <figure class="timeline" aria-labelledby="tl-title">
+      <div class="tl-head">
+        <strong id="tl-title" data-i18n="tl_title"></strong>
+        <div class="chips" role="group" data-i18n-attr="aria-label:chips_aria">
+          <button class="chip" type="button" data-min="10" aria-pressed="false">10 min</button>
+          <button class="chip" type="button" data-min="30" aria-pressed="true">30 min</button>
+          <button class="chip" type="button" data-min="60" aria-pressed="false">60 min</button>
+        </div>
+      </div>
+      <div class="bars" id="bars" role="img"></div>
+      <div class="axis" aria-hidden="true"><span>0:00</span><span>1:00</span><span>2:00</span><span>3:00</span></div>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <ul class="legend">
+        <li><span class="sw k"></span><span data-i18n="lg_keep"></span></li>
+        <li><span class="sw c"></span><span data-i18n="lg_cut"></span></li>
+        <li><span class="sw z"></span><span data-i18n="lg_zoom"></span></li>
+      </ul>
+    </figure>
+  </div>
+</section>
+
+<section id="clips">
+  <div class="wrap split">
+    <div>
+      <h2 data-i18n="clips_h2"></h2>
+      <p data-i18n="clips_p1"></p>
+      <p data-i18n="clips_p2"></p>
+    </div>
+    <div class="visuals">
+      <figure class="wide">
+        <div class="frame" role="img" data-i18n-attr="aria-label:wide_aria"><div class="win"></div></div>
+        <figcaption data-i18n="wide_cap"></figcaption>
+      </figure>
+      <div class="phone-box">
+        <div class="phone" role="img" data-i18n-attr="aria-label:phone_aria"><div class="sub" data-i18n="phone_sub"></div></div>
+        <div class="phone-cap" data-i18n="phone_cap"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="funciones" style="padding-top:24px">
+  <div class="wrap">
+    <h2 data-i18n="feats_h2"></h2>
+    <ul class="feats">
+      <li><h3 data-i18n="f1_t"></h3><p data-i18n="f1_d"></p></li>
+      <li><h3 data-i18n="f2_t"></h3><p data-i18n="f2_d"></p></li>
+      <li><h3 data-i18n="f3_t"></h3><p data-i18n="f3_d"></p></li>
+      <li><h3 data-i18n="f4_t"></h3><p data-i18n="f4_d"></p></li>
+      <li><h3 data-i18n="f5_t"></h3><p data-i18n="f5_d"></p></li>
+      <li><h3 data-i18n="f6_t"></h3><p data-i18n="f6_d"></p></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 data-i18n="steps_h2"></h2>
+    <ol class="steps">
+      <li><h3 data-i18n="s1_t"></h3><p data-i18n="s1_d"></p></li>
+      <li><h3 data-i18n="s2_t"></h3><p data-i18n="s2_d"></p></li>
+      <li><h3 data-i18n="s3_t"></h3><p data-i18n="s3_d"></p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="precios">
+  <div class="wrap">
+    <h2 data-i18n="price_h2"></h2>
+    <div class="plans">
+      <div class="plan">
+        <h3 data-i18n="demo_t"></h3>
+        <p data-i18n="demo_d"></p>
+        <div class="pricecol"><span class="price" data-i18n="free"></span></div>
+        <a class="btn ghost small" data-download href="#" data-i18n="download"></a>
+      </div>
+      <div class="plan">
+        <h3 data-i18n="m_t"></h3>
+        <p data-i18n="m_d"></p>
+        <div class="pricecol"><span class="price"><span data-price="monthly"></span> <small data-i18n="per_month"></small></span></div>
+        <a class="btn primary small" data-buy="monthly" href="#" data-i18n="buy"></a>
+      </div>
+      <div class="plan featured">
+        <div><h3 data-i18n="a_t"></h3><span class="badge" data-i18n="a_badge"></span></div>
+        <p data-i18n="a_d"></p>
+        <div class="pricecol">
+          <span class="price"><span data-price="annual"></span> <small data-i18n="per_year"></small></span>
+          <span class="eq"><span data-i18n="a_eq_pre"></span> <span data-price="annualMonthly"></span> <span data-i18n="per_month"></span></span>
+        </div>
+        <a class="btn primary small" data-buy="annual" href="#" data-i18n="buy"></a>
+      </div>
+      <div class="plan">
+        <h3 data-i18n="l_t"></h3>
+        <p data-i18n="l_d"></p>
+        <div class="pricecol"><span class="price"><span data-price="lifetime"></span> <small data-i18n="one_time"></small></span></div>
+        <a class="btn primary small" data-buy="lifetime" href="#" data-i18n="buy"></a>
+      </div>
+    </div>
+    <p class="howbuy" data-i18n-html="howbuy"></p>
+    <p class="curnote" data-i18n="curnote"></p>
+  </div>
+</section>
+
+<section id="preguntas">
+  <div class="wrap">
+    <h2 data-i18n="faq_h2"></h2>
+    <details><summary data-i18n="q1"></summary><p data-i18n="a1"></p></details>
+    <details><summary data-i18n="q2"></summary><p data-i18n="a2"></p></details>
+    <details><summary data-i18n="q3"></summary><p data-i18n="a3"></p></details>
+    <details><summary data-i18n="q4"></summary><p data-i18n="a4"></p></details>
+    <details><summary data-i18n="q5"></summary><p data-i18n="a5"></p></details>
+    <details><summary data-i18n="q6"></summary><p data-i18n="a6"></p></details>
+    <details><summary data-i18n="q7"></summary><p data-i18n="a7"></p></details>
+    <details><summary data-i18n="q8"></summary><p data-i18n="a8"></p></details>
+    <details><summary data-i18n="q9"></summary><p data-i18n="a9"></p></details>
+  </div>
+</section>
+</main>
+
+<footer id="contacto">
+  <div class="wrap">
+    <p data-i18n-html="foot1"></p>
+    <p data-i18n="foot2"></p>
+  </div>
+</footer>
+
+<script>
+/* =================== EDITA SOLO ESTE BLOQUE =================== */
+const CONFIG = {
+  appName: "ClipMaker",
+  downloadUrl: "https://github.com/JoelReyH/ClipMaker",
+  contactUrl: "https://wa.me/52XXXXXXXXXX?text=Hola%2C%20quiero%20informacion%20de%20ClipMaker",
+  buyUrls: {
+    monthly:  "https://joelreyh.gumroad.com/l/edlda?_gl=1*n629t4*_ga*MjAxMzI0OTEuMTc5Njk2NDU3NQ..*_ga_6LJN6D94N6*czE3OTY5NjQ1NzUkbzEkZzEkdDE3OTY5NjU5NjEkajYwJGwwJGgw",
+    annual:   "https://joelreyh.gumroad.com/l/rmlcwk?_gl=1*kueczi*_ga*MjAxMzI0OTEuMTc5Njk2NDU3NQ..*_ga_6LJN6D94N6*czE3OTY5NjQ1NzUkbzEkZzEkdDE3OTY5NjYwMDQkajE3JGwwJGgw",
+    lifetime: "https://joelreyh.gumroad.com/l/fqpgxb?_gl=1*kueczi*_ga*MjAxMzI0OTEuMTc5Njk2NDU3NQ..*_ga_6LJN6D94N6*czE3OTY5NjQ1NzUkbzEkZzEkdDE3OTY5NjYwMDQkajE3JGwwJGgw"
+  },
+  /* Precios BASE en dolares: deben ser los mismos que pusiste en Gumroad. */
+  usd: { monthly: 8, annual: 72, lifetime: 129 },
+  /* Monedas que se pueden elegir. rate = cuantas unidades de esa moneda vale 1 USD (referencia del 9 dic 2026).
+     step = a cuanto se redondea el precio mostrado. Para agregar una moneda, agrega una linea. */
+  currencies: {
+    MXN: { rate: 19.8,  step: 10,   sym: "$", name: "MXN - Peso mexicano" },
+    USD: { rate: 1,     step: 1,    sym: "$", name: "USD - Dólar" },
+    EUR: { rate: 0.92,  step: 0.5,  sym: "€", name: "EUR - Euro" },
+    COP: { rate: 3490,  step: 1000, sym: "$", name: "COP - Peso colombiano" }
+  }
+};
+/* ============================================================== */
+
+const T = {
+  es: {
+    langName: "Español", nav_aria: "Principal",
+    title: "{app}: de 3 horas de grabación a un video de 30 minutos y clips para TikTok",
+    desc: "Programa para Windows que quita los silencios de tus grabaciones largas, deja lo mejor y saca clips verticales con subtítulos. Todo en tu propia PC.",
+    nav_clips: "Clips cortos", nav_features: "Qué hace", nav_pricing: "Precios", nav_faq: "Preguntas",
+    lang_label: "Idioma", cur_label: "Moneda", dl_short: "Descargar demo",
+    h1: "Grabas 3 horas. Publicas 30 minutos y 5 clips.",
+    lead: "Quita los silencios de tu grabación, se queda con lo más intenso y te deja clips verticales con subtítulos para TikTok. Todo se hace en tu computadora: tus videos no se suben a ningún lado.",
+    cta_download: "Descargar demo para Windows", cta_prices: "Ver precios",
+    fine: "Windows 10 y 11 de 64 bits. El demo es gratis y no pide tarjeta.",
+    tl_title: "Una grabación de 3 horas", chips_aria: "Duración del video final",
+    bars_aria: "Volumen de una grabación de 3 horas. Se conservan {final} de video.",
+    lg_keep: "Se queda", lg_cut: "Se corta", lg_zoom: "Zoom en una reacción",
+    readout: "Video final: {final} de {total}. Silencios quitados: {quiet}. Zooms en reacciones: {zooms}.",
+    clips_h2: "Clips para TikTok que llenan la pantalla",
+    clips_p1: "De tu video saca los momentos más intensos y los corta en vertical. Tú decides qué parte de la pantalla se ve: arrastras el recuadro en cada clip hasta que quede el mejor ángulo.",
+    clips_p2: "Los subtítulos salen grandes y con borde, para que se lean bien en el celular.",
+    wide_aria: "Pantalla horizontal con un recuadro vertical marcado", wide_cap: "Tú eliges el recuadro",
+    phone_aria: "Clip vertical con subtítulo", phone_sub: "¡No puede ser!", phone_cap: "El clip, en 9:16",
+    feats_h2: "Lo que hace por ti",
+    f1_t: "Subtítulos automáticos", f1_d: "En español o inglés. El reconocimiento de voz corre en tu PC.",
+    f2_t: "Zoom en reacciones", f2_d: "Si de pronto gritas o suena algo fuerte, la imagen hace un zoom rápido. Detecta que el volumen subió de golpe, no emociones.",
+    f3_t: "Sin silencios", f3_d: "Corta los tramos callados y conserva el ritmo del video.",
+    f4_t: "Duración a tu medida", f4_d: "Pides 10, 15 o 30 minutos y reparte la selección por toda la grabación, para que no pierdas la historia.",
+    f5_t: "De video largo a clips", f5_d: "Cuando terminas el video largo, con un botón mandas el resultado a la sección de clips.",
+    f6_t: "Se actualiza sola", f6_d: "Cuando hay una versión nueva, te avisa y se instala con un clic.",
+    steps_h2: "Cómo empezar",
+    s1_t: "Descarga e instala", s1_d: "Es un instalador normal de Windows. La primera vez descarga FFmpeg y el modelo de voz, así que necesita internet.",
+    s2_t: "Elige tu video", s2_d: "La app propone los cortes. Revisas, desmarcas lo que no quieras y mueves el encuadre.",
+    s3_t: "Exporta y sube", s3_d: "Te deja los archivos en una carpeta, listos para YouTube o TikTok.",
+    price_h2: "Precios",
+    demo_t: "Demo", demo_d: "Prueba todo. Exporta 2 clips por vez y videos largos de hasta 5 minutos, con marca de agua.",
+    free: "Gratis", download: "Descargar",
+    m_t: "Mensual", m_d: "Sin límites ni marca de agua mientras tu suscripción esté activa. Dejas de pagar cuando quieras.",
+    a_t: "Anual", a_badge: "Más popular", a_d: "Un año de licencia por el precio de 9 meses: ahorras 25%. Se renueva cada año y puedes cancelar cuando quieras.",
+    a_eq_pre: "equivale a",
+    l_t: "De por vida", l_d: "Pago único, sin renovaciones. Incluye las actualizaciones de la versión 1.",
+    per_month: "al mes", per_year: "al año", one_time: "pago único", buy: "Comprar",
+    howbuy: "Cómo comprar: pulsa <strong>Comprar</strong> y paga con PayPal o tarjeta. En cuanto se confirme el pago te llega la clave por correo. Abre la app, entra a <strong>Licencia</strong>, pega la clave y listo. ¿Prefieres otro método de pago? <a data-contact href=\"#\">Escríbeme</a>.",
+    curnote: "El precio base está en dólares (USD). Los montos en otras monedas son aproximados: al pagar verás el total exacto y, si tu moneda no está disponible, se cobra en dólares y tu banco o PayPal hace la conversión. Los impuestos, si aplican en tu país, se muestran al pagar.",
+    faq_h2: "Preguntas frecuentes",
+    q1: "¿Qué computadora necesito?", a1: "Windows 10 u 11 de 64 bits. Se recomiendan 8 GB de RAM o más. En computadoras modestas funciona, pero exportar tarda más; usar 720p ayuda.",
+    q2: "¿Se suben mis videos a internet?", a2: "No. El análisis, los subtítulos y la exportación se hacen en tu computadora. Solo se usa internet la primera vez para bajar FFmpeg y el modelo de voz, para validar tu licencia y para buscar actualizaciones.",
+    q3: "Windows dice «protegió tu PC». ¿Es seguro?", a3: "Ese aviso aparece con programas nuevos que aún no tienen firma digital. Pulsa «Más información» y luego «Ejecutar de todas formas».",
+    q4: "¿Cómo activo mi licencia?", a4: "Dentro de la app pulsa «Licencia», pega la clave que te llegó por correo y pulsa «Activar». Necesita internet solo un momento. Después la app la revisa de vez en cuando; si pasan unos días sin internet, sigue funcionando.",
+    q5: "¿Cómo y en qué moneda pago?", a5: "Con PayPal o tarjeta, desde la página de pago de Gumroad. El precio base está en dólares; en el pago verás el total exacto y, cuando tu moneda esté disponible, puedes pagar en ella.",
+    q6: "¿Puedo cancelar la renta mensual o anual?", a6: "Sí, cuando quieras desde el enlace del correo de compra. Si dejas de pagar, la licencia se desactiva sola al terminar el periodo.",
+    q7: "¿Y si cambio de computadora?", a7: "Puedes volver a activar tu clave. Hay un límite de activaciones para evitar que se comparta; si llegas a él, escríbeme y lo resolvemos.",
+    q8: "¿Funciona con cualquier juego o video?", a8: "Con cualquier video que tenga audio. Rinde mejor cuando hay voz y momentos de acción, porque así es como encuentra lo más intenso.",
+    q9: "¿Siempre elige los mejores momentos?", a9: "No es magia: se guía por el volumen y el ritmo del audio. Por eso te muestra la propuesta y te deja revisarla antes de exportar.",
+    foot1: "<strong>{app}</strong>. ¿Dudas o soporte? <a data-contact href=\"#\">Escríbeme</a>.",
+    foot2: "Usa FFmpeg, Whisper de OpenAI (vía faster-whisper) y Qt para Python. Cada uno con su propia licencia de código abierto."
+  },
+  en: {
+    langName: "English", nav_aria: "Main",
+    title: "{app}: turn a 3-hour recording into a 30-minute video and TikTok clips",
+    desc: "Windows app that cuts the silences out of long recordings, keeps the best parts and makes vertical clips with subtitles. Everything runs on your own PC.",
+    nav_clips: "Short clips", nav_features: "What it does", nav_pricing: "Pricing", nav_faq: "FAQ",
+    lang_label: "Language", cur_label: "Currency", dl_short: "Download demo",
+    h1: "Record 3 hours. Publish 30 minutes and 5 clips.",
+    lead: "It cuts the silences out of your recording, keeps the most intense parts and gives you vertical clips with subtitles for TikTok. Everything runs on your own computer: your videos are never uploaded anywhere.",
+    cta_download: "Download the Windows demo", cta_prices: "See pricing",
+    fine: "Windows 10 and 11, 64-bit. The demo is free and needs no card.",
+    tl_title: "A 3-hour recording", chips_aria: "Length of the final video",
+    bars_aria: "Volume of a 3-hour recording. {final} of video is kept.",
+    lg_keep: "Kept", lg_cut: "Cut", lg_zoom: "Zoom on a reaction",
+    readout: "Final video: {final} of {total}. Silence removed: {quiet}. Reaction zooms: {zooms}.",
+    clips_h2: "TikTok clips that fill the screen",
+    clips_p1: "It finds the most intense moments in your video and cuts them vertically. You decide which part of the screen shows: drag the frame on each clip until the angle looks right.",
+    clips_p2: "Subtitles come out big and outlined, so they read well on a phone.",
+    wide_aria: "Horizontal screen with a vertical frame marked on it", wide_cap: "You choose the frame",
+    phone_aria: "Vertical clip with a subtitle", phone_sub: "No way!", phone_cap: "The clip, in 9:16",
+    feats_h2: "What it does for you",
+    f1_t: "Automatic subtitles", f1_d: "In Spanish or English. Speech recognition runs on your PC.",
+    f2_t: "Zoom on reactions", f2_d: "If you suddenly shout or something loud happens, the picture zooms in fast. It detects a sudden jump in volume, not emotions.",
+    f3_t: "No dead air", f3_d: "It cuts the quiet stretches and keeps the pace of the video.",
+    f4_t: "Length on demand", f4_d: "Ask for 10, 15 or 30 minutes and the selection is spread across the whole recording, so you don't lose the story.",
+    f5_t: "From long video to clips", f5_d: "When your long video is done, one button sends the result to the clips section.",
+    f6_t: "Updates itself", f6_d: "When a new version is out, it tells you and installs with one click.",
+    steps_h2: "How to start",
+    s1_t: "Download and install", s1_d: "It's a regular Windows installer. The first time it downloads FFmpeg and the speech model, so it needs internet.",
+    s2_t: "Pick your video", s2_d: "The app proposes the cuts. You review them, untick what you don't want and move the frame.",
+    s3_t: "Export and upload", s3_d: "It leaves the files in a folder, ready for YouTube or TikTok.",
+    price_h2: "Pricing",
+    demo_t: "Demo", demo_d: "Try everything. Export 2 clips at a time and long videos up to 5 minutes, with a watermark.",
+    free: "Free", download: "Download",
+    m_t: "Monthly", m_d: "No limits and no watermark while your subscription is active. Stop paying whenever you want.",
+    a_t: "Yearly", a_badge: "Most popular", a_d: "One year of license for the price of 9 months: save 25%. Renews every year and you can cancel anytime.",
+    a_eq_pre: "works out to",
+    l_t: "Lifetime", l_d: "One-time payment, no renewals. Includes all version 1 updates.",
+    per_month: "per month", per_year: "per year", one_time: "one-time", buy: "Buy",
+    howbuy: "How to buy: press <strong>Buy</strong> and pay with PayPal or card. As soon as the payment is confirmed, your key arrives by email. Open the app, go to <strong>License</strong>, paste the key and you're done. Prefer another payment method? <a data-contact href=\"#\">Message me</a>.",
+    curnote: "The base price is in US dollars (USD). Amounts in other currencies are approximate: at checkout you'll see the exact total, and if your currency isn't available you're charged in dollars and your bank or PayPal converts it. Taxes, where they apply in your country, are shown at checkout.",
+    faq_h2: "Frequently asked questions",
+    q1: "What computer do I need?", a1: "Windows 10 or 11, 64-bit. 8 GB of RAM or more is recommended. It works on modest computers, but exporting takes longer; using 720p helps.",
+    q2: "Are my videos uploaded to the internet?", a2: "No. Analysis, subtitles and export all happen on your computer. The internet is only used the first time to download FFmpeg and the speech model, to validate your license and to check for updates.",
+    q3: "Windows says it «protected your PC». Is it safe?", a3: "That warning shows up for new programs that don't have a digital signature yet. Click «More info» and then «Run anyway».",
+    q4: "How do I activate my license?", a4: "In the app, click «License», paste the key you received by email and click «Activate». It needs internet for a moment. After that the app re-checks it from time to time; if you go a few days without internet, it keeps working.",
+    q5: "How and in what currency do I pay?", a5: "With PayPal or card, on Gumroad's checkout page. The base price is in dollars; at checkout you'll see the exact total and, when your currency is available, you can pay in it.",
+    q6: "Can I cancel the monthly or yearly plan?", a6: "Yes, anytime from the link in your purchase email. If you stop paying, the license turns off by itself when the period ends.",
+    q7: "What if I change computers?", a7: "You can activate your key again. There's an activation limit to stop it from being shared; if you reach it, message me and we'll sort it out.",
+    q8: "Does it work with any game or video?", a8: "With any video that has audio. It does best when there's voice and action, because that's how it finds the most intense parts.",
+    q9: "Does it always pick the best moments?", a9: "It's not magic: it goes by the volume and rhythm of the audio. That's why it shows you the proposal and lets you review it before exporting.",
+    foot1: "<strong>{app}</strong>. Questions or support? <a data-contact href=\"#\">Message me</a>.",
+    foot2: "Uses FFmpeg, OpenAI's Whisper (via faster-whisper) and Qt for Python. Each under its own open-source license."
+  }
+};
+
+const state = { lang: "es", cur: "MXN", minutes: 30 };
+const EUR_REGIONS = ["AT","BE","CY","EE","FI","FR","DE","GR","IE","IT","LV","LT","LU","MT","NL","PT","SK","SI","ES","HR"];
+
+function detect() {
+  const q = new URLSearchParams(location.search);
+  let lang = q.get("lang"), cur = q.get("cur");
+  try { lang = lang || localStorage.getItem("cm_lang"); cur = cur || localStorage.getItem("cm_cur"); } catch (e) {}
+  const loc = (navigator.languages && navigator.languages[0]) || navigator.language || "es-MX";
+  const parts = loc.split("-"), l = parts[0].toLowerCase(), region = (parts[1] || "").toUpperCase();
+  if (!T[lang]) lang = (l === "es") ? "es" : "en";
+  if (!CONFIG.currencies[cur]) {
+    if (region === "MX") cur = "MXN";
+    else if (region === "CO") cur = "COP";
+    else if (EUR_REGIONS.includes(region)) cur = "EUR";
+    else if (!region) cur = (l === "es") ? "MXN" : "USD";
+    else cur = "USD";
+  }
+  state.lang = lang; state.cur = cur;
+}
+
+const t = (k, vars) => {
+  let s = (T[state.lang] && T[state.lang][k] != null) ? T[state.lang][k] : (T.es[k] != null ? T.es[k] : k);
+  const all = Object.assign({ app: CONFIG.appName }, vars || {});
+  return s.replace(/\{(\w+)\}/g, (m, n) => (n in all ? all[n] : m));
+};
+
+function price(key) {
+  const usd = key === "annualMonthly" ? CONFIG.usd.annual / 12 : CONFIG.usd[key];
+  const code = state.cur, c = CONFIG.currencies[code];
+  let v = Math.round(usd * c.rate / c.step) * c.step;
+  const frac = Math.abs(v % 1) > 0.0001;
+  const num = new Intl.NumberFormat(state.lang === "es" ? "es-MX" : "en-US",
+    { minimumFractionDigits: frac ? 2 : 0, maximumFractionDigits: frac ? 2 : 0 }).format(v);
+  return (code === "USD" ? "" : "≈ ") + c.sym + num + " " + code;
+}
+
+const hm = m => { const h = Math.floor(m / 60), r = m % 60; return h === 0 ? r + " min" : h + " h" + (r ? " " + r + " min" : ""); };
+
+/* --------- demostración (se llena una vez; el texto se traduce en render) --------- */
+const demo = (function () {
+  const N = 90, PER = 2;
+  const wrap = document.getElementById("bars");
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const r = rng(7);
+  const vol = Array.from({length:N}, () => 0.16 + 0.14 * r());
+  [[8,11],[33,37],[52,55],[70,74]].forEach(([a,b]) => { for (let i=a;i<=b;i++) vol[i] = 0.02 + 0.04 * r(); });
+  [20,41,63,82].forEach(c => { for (let d=-2; d<=2; d++) { const i=c+d; vol[i] = Math.max(vol[i], 0.55 + 0.3*r() - Math.abs(d)*0.06); } });
+  [21,42,64,83,27,58].forEach(i => vol[i] = 0.92 + 0.08 * r());
+  const silent = vol.map(v => v < 0.08);
+  const cand = [...Array(N).keys()].filter(i => !silent[i]);
+
+  function select(minutes) {
+    const want = Math.round(minutes / PER), keep = new Set();
+    if (want >= cand.length) { cand.forEach(i => keep.add(i)); return keep; }
+    const bins = 10, size = N / bins; let carry = 0;
+    for (let b = 0; b < bins; b++) {
+      const idx = cand.filter(i => Math.floor(i / size) === b).sort((x, y) => vol[y] - vol[x]);
+      carry += want * idx.length / cand.length;
+      const take = Math.min(idx.length, Math.floor(carry)); carry -= take;
+      idx.slice(0, take).forEach(i => keep.add(i));
+    }
+    cand.filter(i => !keep.has(i)).sort((x, y) => vol[y] - vol[x]).forEach(i => { if (keep.size < want) keep.add(i); });
+    return keep;
+  }
+
+  const bars = vol.map((v, i) => {
+    const d = document.createElement("div");
+    d.className = "bar";
+    d.style.setProperty("--h", Math.round(10 + v * 90));
+    d.style.setProperty("--i", i);
+    wrap.appendChild(d);
+    return d;
+  });
+
+  return function show(minutes) {
+    state.minutes = minutes;
+    const keep = select(minutes);
+    let zooms = 0;
+    bars.forEach((d, i) => {
+      const k = keep.has(i), z = k && vol[i] >= 0.9;
+      d.classList.toggle("keep", k); d.classList.toggle("zoom", z);
+      if (z) zooms++;
+    });
+    const final = keep.size * PER, quiet = silent.filter(Boolean).length * PER;
+    document.getElementById("readout").textContent =
+      t("readout", { final: hm(final), total: hm(N * PER), quiet: hm(quiet), zooms: zooms });
+    wrap.setAttribute("aria-label", t("bars_aria", { final: hm(final) }));
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(+c.dataset.min === minutes)));
+  };
+})();
+
+function bindLinks() {
+  document.querySelectorAll("[data-app]").forEach(e => e.textContent = CONFIG.appName);
+  document.querySelectorAll("[data-download]").forEach(a => a.href = CONFIG.downloadUrl);
+  document.querySelectorAll("[data-contact]").forEach(a => a.href = CONFIG.contactUrl);
+  document.querySelectorAll("[data-buy]").forEach(a => a.href = CONFIG.buyUrls[a.dataset.buy]);
+}
+
+function render() {
+  document.documentElement.lang = state.lang;
+  document.title = t("title");
+  document.querySelector('meta[name="description"]').setAttribute("content", t("desc"));
+  document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = t(e.dataset.i18n));
+  document.querySelectorAll("[data-i18n-html]").forEach(e => e.innerHTML = t(e.dataset.i18nHtml));
+  document.querySelectorAll("[data-i18n-attr]").forEach(e => e.dataset.i18nAttr.split(";").forEach(p => {
+    const [a, k] = p.split(":"); e.setAttribute(a.trim(), t(k.trim()));
+  }));
+  document.querySelectorAll("[data-price]").forEach(e => e.textContent = price(e.dataset.price));
+  const sl = document.getElementById("pick-lang"), sc = document.getElementById("pick-cur");
+  if (!sl.options.length) {
+    Object.keys(T).forEach(k => sl.add(new Option(T[k].langName, k)));
+    Object.keys(CONFIG.currencies).forEach(k => sc.add(new Option(CONFIG.currencies[k].name, k)));
+    sl.addEventListener("change", () => { state.lang = sl.value; save(); render(); });
+    sc.addEventListener("change", () => { state.cur = sc.value; save(); render(); });
+  }
+  sl.value = state.lang; sc.value = state.cur;
+  bindLinks();
+  demo(state.minutes);
+}
+
+function save() { try { localStorage.setItem("cm_lang", state.lang); localStorage.setItem("cm_cur", state.cur); } catch (e) {} }
+
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => demo(+c.dataset.min)));
+detect();
+render();
+</script>
+</body>
+</html>
